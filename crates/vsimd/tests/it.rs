@@ -55,3 +55,23 @@ fn u8x16_any_zero() {
     test(hex!("00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F"), true);
     test(hex!("10 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F"), false);
 }
+
+#[test]
+fn ssse3_byte_swap() {
+    let Some(s) = detect::<vsimd::isa::SSSE3>() else {
+        return;
+    };
+    let input = V128::from_bytes(hex!("00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f"));
+    assert_eq!(
+        s.u16x8_bswap(input).as_bytes(),
+        &hex!("01 00 03 02 05 04 07 06 09 08 0b 0a 0d 0c 0f 0e")
+    );
+    assert_eq!(
+        s.u32x4_bswap(input).as_bytes(),
+        &hex!("03 02 01 00 07 06 05 04 0b 0a 09 08 0f 0e 0d 0c")
+    );
+    assert_eq!(
+        s.u64x2_bswap(input).as_bytes(),
+        &hex!("07 06 05 04 03 02 01 00 0f 0e 0d 0c 0b 0a 09 08")
+    );
+}
